@@ -50,3 +50,7 @@ next-env.d.ts
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# playwright
+/test-results/
+/playwright-report/
