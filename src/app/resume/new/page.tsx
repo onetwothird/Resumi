@@ -1,8 +1,12 @@
+import { auth } from "@clerk/nextjs/server";
 import AppHeader from "@/components/layout/AppHeader";
 import { getAiConfig } from "@/lib/ai";
 import StartOptions from "./StartOptions";
 
-export default function NewResumePage() {
+export default async function NewResumePage() {
+  const { userId, redirectToSignIn } = await auth();
+  if (!userId) return redirectToSignIn();
+
   return (
     <>
       <AppHeader />
