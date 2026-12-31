@@ -151,19 +151,8 @@ export async function enforceRateLimit(
 export const RATE_LIMITS = {
   /** 10 AI calls per minute per user. */
   ai: { limit: 10, windowMs: 60_000 },
-  /** 5 PDF parses per 10 minutes - each one is a full Gemini upload. */
+  /** 5 PDF parses per 10 minutes - each one is a full document upload. */
   aiPdf: { limit: 5, windowMs: 10 * 60_000 },
-  /** 5 testimonial submissions per hour, keyed by IP. */
-  testimonial: { limit: 5, windowMs: 60 * 60_000 },
   /** 30 resume saves per minute. */
   resumeWrite: { limit: 30, windowMs: 60_000 },
-  /** 30 messages per minute. */
-  message: { limit: 30, windowMs: 60_000 },
-  /**
-   * 5 checkout sessions per 10 minutes. Tighter than the other write budgets
-   * because each one of these creates a real payable session on the merchant's
-   * live PayMongo account, and because each is a chance to hand someone a
-   * duplicate charge to complain about.
-   */
-  checkout: { limit: 5, windowMs: 10 * 60_000 },
 } as const;

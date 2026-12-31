@@ -9,7 +9,7 @@ interface RouteTopProgressProps {
 }
 
 /**
- * Slim, indigo-gradient progress bar pinned to the top of the viewport.
+ * Slim, progress bar pinned to the top of the viewport.
  * It appears instantly when a navigation starts, crawls to ~72% while the
  * next route loads, then fills to 100% and fades out once the router
  * commits the new URL. Non-blocking and pointer-events-free, so the user
@@ -41,7 +41,7 @@ export default function RouteTopProgress({ active, done, onDone }: RouteTopProgr
             onAnimationComplete={() => {
               if (done) onDone();
             }}
-            className="relative h-[3px] overflow-hidden rounded-r-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-violet-500 shadow-[0_0_14px_rgba(99,102,241,0.55)]"
+            className="relative h-[3px] overflow-hidden rounded-r-full bg-gradient-to-r from-pen via-pen to-pen-dark"
           >
             {/* Light sweep that travels across the bar while it crawls. */}
             <span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-[preloader-sweep_1.2s_ease-in-out_infinite] motion-reduce:animate-none" />

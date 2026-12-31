@@ -59,8 +59,7 @@ const clerkOrigins = [
  *   fix, but that needs the proxy to mint a nonce and thread it through
  *   headers(); worth doing, not worth doing in the same change as this.
  * - `img-src https:` is required because Clerk-hosted avatars
- *   (img.clerk.com) and user-supplied poster images are rendered as <img>
- *   throughout the app.
+ *   (img.clerk.com) are rendered as <img>.
  * - The `*.clerk.accounts.dev` / `*.clerk.com` origins on script, style,
  *   font and frame are Clerk's own CDN. ClerkProvider loads clerk-js and
  *   @clerk/ui at runtime from there; without them the browser blocks the
@@ -108,15 +107,27 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // The mock-interview flow uses getUserMedia, so camera/microphone must stay
-  // self-allowed. Nothing else in the app needs a device permission.
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
+  // Nothing in the app needs a device permission.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
 const nextConfig: NextConfig = {
   // Do not advertise the framework and version to every visitor.
   poweredByHeader: false,
+
+  // Bookmarks to pages from before Resumi was resume-only.
+  async redirects() {
+    const removed = [
+      "admin", "companies", "employer", "for-employers", "jobs", "messages", "notifications",
+      "onboarding", "pricing", "profile", "saved", "settings", "u", "upgrade",
+    ];
+    return removed.map((page) => ({
+      source: `/${page}/:path*`,
+      destination: "/dashboard",
+      permanent: false,
+    }));
+  },
 
   async headers() {
     return [

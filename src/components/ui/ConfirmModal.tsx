@@ -102,7 +102,7 @@ export default function ConfirmModal({
             className={`px-4 py-2 text-sm font-medium rounded-lg text-white transition-colors disabled:opacity-50 flex items-center gap-2 ${
               danger
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-indigo-600 hover:bg-indigo-700"
+                : "bg-pen hover:bg-pen-dark"
             }`}
           >
             {isLoading && (

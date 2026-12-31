@@ -7,6 +7,7 @@ import { enforceRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { resumePayloadSchema, resumeTitleSchema } from "@/lib/validation";
 import { calculateResumeProgress, ResumeProgress, ProgressInput } from "@/lib/resume-progress";
 import { Prisma } from "@prisma/client";
+import { toPlainText } from "@/lib/rich-text";
 
 export async function GET(
   req: Request,
@@ -88,8 +89,9 @@ export async function POST(
       .join(" ")
       .trim();
 
+    // Fields are stored HTML-escaped; the title is shown as plain text.
     const derivedTitle =
-      (typeof data.jobTitle === "string" && data.jobTitle) || fullName || "Untitled Resume";
+      toPlainText(data.jobTitle || fullName).trim() || "Untitled Resume";
 
     const completionProgress = calculateResumeProgress(data);
 
@@ -129,13 +131,6 @@ export async function POST(
 
     return NextResponse.json(resume);
   } catch (error) {
-    // TEMP DEBUG: return actual error in response for diagnosis
-    if (process.env.NODE_ENV !== "production") {
-      const msg = error instanceof Error ? error.message : String(error);
-      const stack = error instanceof Error ? error.stack : undefined;
-      console.error("[POST /api/resume/[id]]", error);
-      return NextResponse.json({ error: msg, stack }, { status: 500 });
-    }
     return internalError("POST /api/resume/[id]", error);
   }
 }

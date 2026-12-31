@@ -1,20 +1,24 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
 import { auth } from "@clerk/nextjs/server";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
-import { internalError, validationError } from "@/lib/api-response";
+import { validationError } from "@/lib/api-response";
 import { aiRewriteSchema } from "@/lib/validation";
+import { generate } from "@/lib/ai";
+import { aiErrorResponse } from "@/lib/ai/respond";
 
-// Reused across invocations (Next.js keeps the module warm between requests)
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+const TASKS = {
+  summary:
+    "Rewrite this professional summary so it is specific, confident and 2 to 4 sentences long.",
+  description:
+    "Rewrite this job description as short bullet points, one per line, each starting with '• ' and a strong action verb.",
+};
 
 export async function POST(req: Request) {
   try {
     const { userId } = await auth();
-    if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // Each call is a billable Gemini request, so bound it per user before
-    // doing any work.
+    // Each call is billable, so bound it per user before doing any work.
     const limited = await enforceRateLimit(
       req,
       "ai:rewrite",
@@ -25,25 +29,20 @@ export async function POST(req: Request) {
     if (limited) return limited;
 
     const parsed = aiRewriteSchema.safeParse(await req.json().catch(() => null));
-    if (!parsed.success) {
-      return validationError(parsed.error);
-    }
-    const { text, jobTitle } = parsed.data;
+    if (!parsed.success) return validationError(parsed.error);
+    const { kind, text, jobTitle } = parsed.data;
 
-    const prompt = `Rewrite this professional summary for a ${jobTitle || "professional"} to be ATS-optimized, action-oriented, and professional. Return ONLY the rewritten text, no quotes or explanations.\n\nOriginal: ${text}`;
+    const prompt = `${TASKS[kind]}
+The person's job title is ${jobTitle || "not given"}.
+Keep every fact as written. Never invent numbers, employers, tools or achievements.
+Return only the rewritten text, with no quotes, headings or explanation.
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-    });
+<original>
+${text}
+</original>`;
 
-    const rewritten = response.text?.trim();
-    if (!rewritten) {
-      return NextResponse.json({ error: "AI returned an empty response" }, { status: 502 });
-    }
-
-    return NextResponse.json({ text: rewritten });
+    return NextResponse.json({ text: await generate({ prompt }) });
   } catch (error) {
-    return internalError("POST /api/ai/rewrite", error);
+    return aiErrorResponse("POST /api/ai/rewrite", error);
   }
 }
