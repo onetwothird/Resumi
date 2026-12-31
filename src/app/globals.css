@@ -3,22 +3,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #FAFAF9;
-  --foreground: #0F172A;
+  --background: #e9edf1;
+  --foreground: #14213d;
 }
 
+/* A sheet of paper on a desk: navy ink, a ballpoint for actions, and a
+   highlighter that only ever marks where you are. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
+  --color-ink: #14213d;
+  --color-muted: #4d5870;
+  --color-desk: #e9edf1;
+  --color-line: #c9d1dc;
+  --color-pen: #1f4fd8;
+  --color-pen-dark: #173ca8;
+  --color-marker: #ffe566;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-pen text-white hover:bg-pen-dark;
+}
+@utility btn-secondary {
+  @apply btn border border-line bg-white text-ink hover:bg-desk;
+}
+@utility btn-quiet {
+  @apply btn text-muted hover:bg-desk hover:text-ink;
+}
+@utility field {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base text-ink outline-none placeholder:text-muted/70 focus:border-pen focus:ring-2 focus:ring-pen/25 sm:text-sm;
+}
+@utility marker {
+  background: linear-gradient(transparent 55%, var(--color-marker) 55%);
 }
 
 .font-serif {
@@ -47,7 +84,7 @@ body {
    radius below squared off their `rounded-xl` corners while focused. */
 @layer base {
   :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 2px solid var(--color-indigo-600, #4f46e5);
+    outline: 2px solid var(--color-pen, #1f4fd8);
     outline-offset: 2px;
     border-radius: 0.375rem;
   }
@@ -82,30 +119,14 @@ body {
 }
 
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 2;
-}
-
-@supports (clip-path: circle()) {
-  ::view-transition-new(root) {
-    clip-path: circle(0px at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
-    animation: theme-reveal 0.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-  }
-}
-
-@keyframes theme-reveal {
-  to {
-    clip-path: circle(var(--theme-toggle-r, 150%) at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -117,88 +138,6 @@ body {
   60%,
   100% {
     transform: translateX(320%);
-  }
-}
-
-/* ── Utility animations ── */
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scale-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.4s ease-out both;
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s ease-out both;
-}
-
-.animate-scale-in {
-  animation: scale-in 0.3s ease-out both;
-}
-
-.animate-slide-up {
-  animation: slide-up 0.5s ease-out both;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-/* Stagger children */
-.stagger-children > * {
-  opacity: 0;
-  animation: fade-in-up 0.5s ease-out both;
-}
-.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger-children > *:nth-child(2) { animation-delay: 0.1s; }
-.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
-.stagger-children > *:nth-child(4) { animation-delay: 0.2s; }
-.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
-.stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
-
-/* The reveal above starts at opacity 0 and relies on the animation to get
-   there, so anything that suppresses animations would leave the mobile menu's
-   links permanently invisible. Honour the OS setting and force the end state. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .stagger-children > *,
-  .animate-fade-in,
-  .animate-fade-in-up,
-  .animate-scale-in,
-  .animate-slide-up {
-    opacity: 1 !important;
-    animation: none !important;
-    transform: none !important;
   }
 }
 
@@ -245,7 +184,7 @@ body {
     content: none !important;
   }
 }
-/* Horizontally scrolling tab rows (Settings sections on phones): keep them
+/* Horizontally scrolling rows (the step list on phones): keep them
    swipeable without a scrollbar sitting under the tabs. */
 @utility no-scrollbar {
   scrollbar-width: none;

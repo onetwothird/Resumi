@@ -1,14 +1,15 @@
 export type SaveState = "saved" | "pending" | "saving" | "error";
 
-interface Options {
-  /** Must read the latest data itself and reject when it was not stored. */
-  save: () => Promise<void>;
+interface Options<T> {
+  /** Receives the latest value and must reject when it was not stored. */
+  save: (value: T) => Promise<void>;
   delayMs: number;
   onState: (state: SaveState, error?: unknown) => void;
 }
 
 /** Debounced saving that never runs two requests at once or drops an edit. */
-export function createAutosaver({ save, delayMs, onState }: Options) {
+export function createAutosaver<T = void>({ save, delayMs, onState }: Options<T>) {
+  let latest: T;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let edits = 0;
   let savedEdits = 0;
@@ -21,7 +22,7 @@ export function createAutosaver({ save, delayMs, onState }: Options) {
       const target = edits;
       onState("saving");
       try {
-        await save();
+        await save(latest);
       } catch (error) {
         onState("error", error);
         return false;
@@ -41,7 +42,8 @@ export function createAutosaver({ save, delayMs, onState }: Options) {
 
   return {
     isDirty,
-    schedule() {
+    schedule(value: T) {
+      latest = value;
       edits += 1;
       if (!running) onState("pending");
       clearTimeout(timer);

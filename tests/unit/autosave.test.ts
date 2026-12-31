@@ -54,6 +54,15 @@ describe("createAutosaver", () => {
     expect(saver.isDirty()).toBe(false);
   });
 
+  it("saves the newest value", async () => {
+    const save = vi.fn(async () => {});
+    const saver = createAutosaver<string>({ save, delayMs: 1000, onState: () => {} });
+    saver.schedule("a");
+    saver.schedule("ab");
+    await saver.flush();
+    expect(save).toHaveBeenCalledExactlyOnceWith("ab");
+  });
+
   it("flush saves immediately and reports failure", async () => {
     const { saver } = setup(async () => {
       throw new Error("no");
