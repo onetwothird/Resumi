@@ -1,16 +1,8 @@
 import { config as loadEnv } from "dotenv";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 loadEnv({ path: ".env" });
 loadEnv({ path: ".env.local", override: true });
-
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL is not set. Checked .env and .env.local in " +
-      process.cwd() +
-      " — make sure one of them has a DATABASE_URL=... line."
-  );
-}
 
 export default defineConfig({
   schema: "./prisma/schema.prisma",
@@ -18,6 +10,9 @@ export default defineConfig({
     path: "./prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // `npm install` runs `prisma generate` before anyone has written
+    // .env.local, so a missing URL must not fail here. Commands that do need
+    // the database report it themselves.
+    url: process.env.DATABASE_URL ?? "",
   },
 });

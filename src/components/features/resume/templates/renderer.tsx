@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   Bold,
@@ -1157,7 +1157,7 @@ export const ResumeRenderer = forwardRef<HTMLDivElement, ResumeRendererProps>(
       const inSidebar = tone === "sidebar";
       return (
         <div className="flex flex-col" style={{ gap }}>
-          {keys.map((key) => sectionRenderers[key]?.(inSidebar) ?? null)}
+          {keys.map((key) => <Fragment key={key}>{sectionRenderers[key]?.(inSidebar)}</Fragment>)}
         </div>
       );
     };
@@ -1270,7 +1270,7 @@ export const ResumeRenderer = forwardRef<HTMLDivElement, ResumeRendererProps>(
               <main className="flex-1 min-w-0" style={basePadding}>
                 <div className="flex flex-col" style={{ gap: sectionGap }}>
                   <div className="flex flex-col" style={{ gap: sectionGap }}>
-                    {(def.mainSections ?? def.sections ?? []).slice(0, 1).map((key) => sectionRenderers[key]?.() ?? null)}
+                    {(def.mainSections ?? def.sections ?? []).slice(0, 1).map((key) => <Fragment key={key}>{sectionRenderers[key]?.()}</Fragment>)}
                   </div>
                   {renderSections((def.mainSections ?? def.sections ?? []).slice(1), sectionGap)}
                 </div>

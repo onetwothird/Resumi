@@ -112,7 +112,24 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+/**
+ * Browser tests swap Clerk for a local stand-in so they need no account.
+ * That removes authentication, so it must never reach a real deployment.
+ */
+const fakeAuth = process.env.E2E_FAKE_AUTH === "1";
+if (fakeAuth && !isDev) {
+  throw new Error("E2E_FAKE_AUTH disables sign-in and is only allowed with `next dev`.");
+}
+
 const nextConfig: NextConfig = {
+  ...(fakeAuth && {
+    turbopack: {
+      resolveAlias: {
+        "@clerk/nextjs/server": "./tests/e2e/stubs/clerk-server.ts",
+        "@clerk/nextjs": "./tests/e2e/stubs/clerk-client.tsx",
+      },
+    },
+  }),
   // Do not advertise the framework and version to every visitor.
   poweredByHeader: false,
 
